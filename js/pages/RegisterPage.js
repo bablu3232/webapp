@@ -4,7 +4,7 @@
 
 // Validation helpers
 function isValidName(name) {
-    return /^[a-zA-Z\s]{5,}$/.test(name.trim());
+    return /^[a-zA-Z\s]{3,}$/.test(name.trim());
 }
 function isValidEmail(email) {
     return email.trim().toLowerCase().endsWith('@gmail.com') && email.trim().length > 10;
@@ -43,7 +43,7 @@ function RegisterPage({ onNavigate }) {
         if (!form.full_name.trim()) {
             newErrors.full_name = 'Please enter your full name';
         } else if (!isValidName(form.full_name)) {
-            newErrors.full_name = 'Name must be at least 5 characters (alphabets and spaces only)';
+            newErrors.full_name = 'Name must be at least 3 characters (alphabets and spaces only)';
         }
 
         if (!form.email.trim()) {
