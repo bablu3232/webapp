@@ -10,7 +10,7 @@ function isValidEmail(email) {
     return email.trim().toLowerCase().endsWith('@gmail.com') && email.trim().length > 10;
 }
 function isValidPhone(phone) {
-    return /^[0-9]{10}$/.test(phone.trim());
+    return /^[6-9][0-9]{9}$/.test(phone.trim());
 }
 function isValidPassword(pwd) {
     if (pwd.length < 8) return false;
@@ -55,7 +55,7 @@ function RegisterPage({ onNavigate }) {
         if (!form.phone.trim()) {
             newErrors.phone = 'Please enter your phone number';
         } else if (!isValidPhone(form.phone)) {
-            newErrors.phone = 'Phone must be exactly 10 digits';
+            newErrors.phone = 'Enter a valid 10-digit Indian mobile number';
         }
 
         if (!form.password) {
