@@ -142,7 +142,14 @@ function ReviewValuesPage({ onNavigate, data }) {
                         <tbody>
                             {Object.entries(values).map(([name, val]) => (
                                 <tr key={name}>
-                                    <td style={{ fontWeight: 500 }}>{name}</td>
+                                    <td style={{ fontWeight: 500 }}>
+                                        <div>{name}</div>
+                                        {data?.fullAnalysis?.[name] && data.fullAnalysis[name].min_value !== undefined && (
+                                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 400, marginTop: '2px', fontStyle: 'italic' }}>
+                                                Ref: {data.fullAnalysis[name].min_value} - {data.fullAnalysis[name].max_value} {data.fullAnalysis[name].unit}
+                                            </div>
+                                        )}
+                                    </td>
                                     <td>
                                         <input className="form-input" style={{ maxWidth: '200px', padding: '8px 12px' }} value={val} onChange={e => handleValueChange(name, e.target.value)} />
                                     </td>

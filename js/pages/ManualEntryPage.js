@@ -6,6 +6,7 @@ function ManualEntryPage({ onNavigate }) {
     const [step, setStep] = React.useState(1);
     const [category, setCategory] = React.useState('');
     const [values, setValues] = React.useState({});
+    const [allParams, setAllParams] = React.useState([]);
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState('');
 
@@ -19,6 +20,12 @@ function ManualEntryPage({ onNavigate }) {
         'Diabetes Panel': ['HbA1c', 'Fasting Insulin', 'Random Blood Glucose', 'Postprandial Glucose'],
     };
 
+    React.useEffect(() => {
+        ApiService.getLabParameters()
+            .then(res => setAllParams(res.data.parameters || []))
+            .catch(err => console.error('Failed to fetch parameters:', err));
+    }, []);
+
     const selectCategory = (cat) => {
         setCategory(cat);
         const init = {};
@@ -27,13 +34,20 @@ function ManualEntryPage({ onNavigate }) {
         setStep(2);
     };
 
+    const getParamMetadata = (name) => {
+        return allParams.find(p => p.parameter_name.toLowerCase() === name.toLowerCase());
+    };
+
     const handleSubmit = async () => {
         const filledParams = Object.entries(values).filter(([, v]) => v.trim() !== '');
         if (filledParams.length === 0) { setError('Enter at least one value'); return; }
         setLoading(true); setError('');
-        const params = filledParams.map(([name, value]) => ({
-            name, value, unit: '', is_normal: true, recommendation: ''
-        }));
+        const params = filledParams.map(([name, value]) => {
+            const meta = getParamMetadata(name);
+            return {
+                name, value, unit: meta?.unit || '', is_normal: true, recommendation: ''
+            };
+        });
         try {
             const res = await ApiService.saveReportData({
                 report_id: null, user_id: user.userId, category,
@@ -79,13 +93,23 @@ function ManualEntryPage({ onNavigate }) {
                         <div className="card-header"><h3>Enter Values</h3></div>
                         <div className="card-body">
                             <div className="grid grid-2">
-                                {Object.entries(values).map(([name, val]) => (
-                                    <div key={name} className="form-group">
-                                        <label className="form-label">{name}</label>
-                                        <input className="form-input" type="number" step="any" placeholder="Enter value" value={val}
-                                            onChange={e => setValues(prev => ({ ...prev, [name]: e.target.value }))} />
-                                    </div>
-                                ))}
+                                {Object.entries(values).map(([name, val]) => {
+                                    const meta = getParamMetadata(name);
+                                    return (
+                                        <div key={name} className="form-group">
+                                            <div className="flex justify-between items-end mb-4">
+                                                <label className="form-label mb-0">{name}</label>
+                                                {meta && (
+                                                    <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+                                                        Ref: {meta.min_value} - {meta.max_value} {meta.unit}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <input className="form-input" type="number" step="any" placeholder="Enter value" value={val}
+                                                onChange={e => setValues(prev => ({ ...prev, [name]: e.target.value }))} />
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

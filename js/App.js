@@ -160,6 +160,7 @@ function App() {
                     {page === 'change-password' && <ChangePasswordPage onNavigate={navigate} />}
                     {page === 'about' && <AboutPage onNavigate={navigate} />}
                     <AppFooter onNavigate={navigate} />
+                    {!isAdmin && isLoggedIn && <ChatBot />}
                 </div>
             </div>
         </>

@@ -99,4 +99,7 @@ const ApiService = {
 
     adminAddDrug: (data) =>
         api.post('admin_add_drug.php', data),
+
+    getLabParameters: () =>
+        api.get('web_admin_parameters.php'),
 };
