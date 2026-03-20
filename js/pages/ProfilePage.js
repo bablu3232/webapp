@@ -43,7 +43,30 @@ function ProfilePage({ onNavigate }) {
         }
     };
 
+    const isValidName = (name) => /^[a-zA-Z\s]{2,}$/.test(name.trim());
+    const isValidEmail = (email) => {
+        const emailLower = email.trim().toLowerCase();
+        const parts = emailLower.split('@');
+        if (parts.length !== 2) return false;
+        const domain = parts[1];
+        const allowedDomains = [
+            "gmail.com", "saveetha.com", "outlook.com", "hotmail.com", "live.com",
+            "yahoo.com", "yahoo.co.in", "icloud.com", "zoho.com", "protonmail.com",
+            "yandex.com", "aol.com", "mail.com"
+        ];
+        return allowedDomains.some(d => domain === d || domain.endsWith('.' + d));
+    };
+
     const handleSave = async () => {
+        if (!isValidName(form.full_name)) {
+            setMessage({ text: 'Name must contain only characters and spaces (min 2).', type: 'error' });
+            return;
+        }
+        if (!isValidEmail(form.email)) {
+            setMessage({ text: 'Email domain not allowed. Please use a trusted provider (e.g., Gmail, Saveetha).', type: 'error' });
+            return;
+        }
+
         setLoading(true); setMessage({ text: '', type: '' });
         try {
             await ApiService.updateProfile({

@@ -3,7 +3,8 @@
 // ============================================
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost/drugssearch/'
-    : '/drugssearch/';
+    : 'http://14.139.187.229:8081/jan2026/spic741/drugsearch/';
+
 
 const api = axios.create({
     baseURL: API_BASE,

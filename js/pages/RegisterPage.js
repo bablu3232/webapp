@@ -4,10 +4,23 @@
 
 // Validation helpers
 function isValidName(name) {
-    return /^[a-zA-Z\s]{3,}$/.test(name.trim());
+    // Alphabetical only + spaces, at least 2 chars
+    return /^[a-zA-Z\s]{2,}$/.test(name.trim());
 }
 function isValidEmail(email) {
-    return email.trim().toLowerCase().endsWith('@gmail.com') && email.trim().length > 10;
+    const emailLower = email.trim().toLowerCase();
+    const parts = emailLower.split('@');
+    if (parts.length !== 2) return false;
+    
+    const domain = parts[1];
+    const allowedDomains = [
+        "gmail.com", "saveetha.com", "outlook.com", "hotmail.com", "live.com",
+        "yahoo.com", "yahoo.co.in", "icloud.com", "zoho.com", "protonmail.com",
+        "yandex.com", "aol.com", "mail.com"
+    ];
+    
+    // Exact match or subdomain match (e.g., sse.saveetha.com)
+    return allowedDomains.some(d => domain === d || domain.endsWith('.' + d));
 }
 function isValidPhone(phone) {
     return /^[6-9][0-9]{9}$/.test(phone.trim());
@@ -49,7 +62,7 @@ function RegisterPage({ onNavigate }) {
         if (!form.email.trim()) {
             newErrors.email = 'Please enter your email';
         } else if (!isValidEmail(form.email)) {
-            newErrors.email = 'Email must end with @gmail.com';
+            newErrors.email = 'Email domain not allowed. Please use a trusted provider (e.g., Gmail, Saveetha).';
         }
 
         if (!form.phone.trim()) {
